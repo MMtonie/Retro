@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lebensrad">
+<meta name="theme-color" content="#EAEEEA">
+<title>Lebensrad</title>
+<style>
+  :root{
+    --bg:#EAEEEA; --surface:#FBFCFA; --ink:#1E2A25; --muted:#6A746F;
+    --line:#DBE0DA; --pine:#2F6F5B; --pine-soft:#E4EFE9; --honey:#C98A3B;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);}
+  body{font-size:16px;line-height:1.45;padding:0 0 120px;}
+  .wrap{max-width:640px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 0;}
+
+  header{padding:26px 0 8px;}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--pine);margin:0 0 6px;}
+  h1{font-family:var(--serif);font-weight:600;font-size:38px;line-height:1.02;margin:0;letter-spacing:-.01em;}
+  .sub{color:var(--muted);font-size:15px;margin:6px 0 0;max-width:40ch;}
+
+  .datebar{display:flex;align-items:center;gap:10px;margin:18px 0 4px;}
+  .datebar label{font-size:13px;color:var(--muted);}
+  input[type=date]{font-family:var(--sans);font-size:15px;color:var(--ink);background:var(--surface);
+    border:1px solid var(--line);border-radius:10px;padding:8px 10px;}
+
+  .wheelwrap{display:flex;flex-direction:column;align-items:center;margin:14px 0 4px;}
+  svg.wheel{width:min(82vw,300px);height:auto;display:block;}
+  .wheel-cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-top:4px;}
+
+  .stats{display:flex;gap:10px;margin:14px 0 6px;}
+  .stat{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;}
+  .stat .l{font-size:12px;color:var(--muted);}
+  .stat .v{font-family:var(--mono);font-size:24px;font-weight:600;color:var(--pine);line-height:1.1;margin-top:2px;}
+  .stat .v small{font-size:13px;color:var(--muted);font-weight:500;}
+
+  .section-label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--pine);margin:30px 0 12px;display:flex;align-items:center;gap:10px;}
+  .section-label::after{content:"";flex:1;height:1px;background:var(--line);}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;margin-bottom:12px;}
+  .card-h{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;}
+  .glyph{font-size:20px;line-height:1.4;color:var(--pine);width:24px;text-align:center;flex:none;}
+  .name{font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:-.005em;}
+  .def{font-size:13px;color:var(--muted);margin-top:2px;}
+
+  .slider{margin:10px 0;}
+  .srow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;}
+  .srow label{font-size:13.5px;color:var(--ink);}
+  .srow output{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--pine);}
+  .srow output small{font-size:12px;color:var(--muted);font-weight:500;}
+  input[type=range]{width:100%;accent-color:var(--pine);height:28px;}
+
+  .txt{width:100%;font-family:var(--sans);font-size:15px;color:var(--ink);background:#fff;
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;}
+  .txt::placeholder{color:#9aa39e;}
+  textarea.txt{min-height:74px;resize:vertical;line-height:1.4;}
+
+  .refl .q{font-family:var(--serif);font-size:17px;margin:16px 0 2px;}
+  .refl .card{padding:14px 16px;}
+
+  details.more{margin:22px 0 10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px;}
+  details.more summary{cursor:pointer;font-size:14px;color:var(--pine);padding:12px 0;list-style:none;}
+  details.more summary::-webkit-details-marker{display:none;}
+  .more-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0 16px;}
+  .addr{font-family:var(--mono);font-size:13px;background:var(--pine-soft);color:var(--pine);padding:6px 10px;border-radius:8px;}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-size:13.5px;
+    padding:9px 14px;border-radius:10px;cursor:pointer;font-family:var(--sans);}
+  .ghost.warn{color:#9c4221;border-color:#e6cdbf;}
+
+  footer{position:fixed;left:0;right:0;bottom:0;background:rgba(234,238,234,.86);
+    backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);
+    border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom));}
+  .footer-inner{max-width:640px;margin:0 auto;display:flex;gap:10px;}
+  button.btn{flex:1;font-family:var(--sans);font-size:15px;font-weight:600;border-radius:13px;
+    padding:14px 12px;cursor:pointer;border:1px solid transparent;}
+  .btn.primary{background:var(--pine);color:#fff;}
+  .btn.primary:active{background:#275c4b;}
+  .btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--line);flex:0 0 auto;padding:14px 18px;}
+
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(12px);
+    background:var(--ink);color:#fff;font-size:13.5px;padding:11px 16px;border-radius:12px;
+    max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .htext{flex:1;min-width:0;}
+  .info-btn{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;
+    color:var(--pine);font-family:var(--serif);font-style:italic;font-size:16px;font-weight:600;line-height:1;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .info-btn:active{background:var(--pine-soft);}
+
+  .overlay{position:fixed;inset:0;background:rgba(20,28,24,.45);display:flex;align-items:flex-end;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;}
+  .overlay.show{opacity:1;pointer-events:auto;}
+  .sheet{background:var(--surface);width:100%;max-width:640px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    border-radius:22px 22px 0 0;padding:10px 22px calc(30px + env(safe-area-inset-bottom));
+    transform:translateY(18px);transition:transform .25s;}
+  .overlay.show .sheet{transform:translateY(0);}
+  .sheet-handle{width:40px;height:4px;border-radius:3px;background:var(--line);margin:8px auto 2px;}
+  .sheet-close{display:block;margin-left:auto;background:transparent;border:none;color:var(--pine);
+    font-size:14px;font-family:var(--sans);cursor:pointer;padding:6px 2px;}
+  .sheet-glyph{font-size:26px;color:var(--pine);line-height:1;}
+  .sheet-title{font-family:var(--serif);font-size:26px;font-weight:600;margin:6px 0 12px;letter-spacing:-.01em;}
+  .sheet-def{font-size:15px;color:var(--ink);margin:0 0 12px;line-height:1.5;}
+  .sheet-abgr{font-size:13.5px;color:var(--muted);margin:0 0 4px;padding-left:13px;border-left:2px solid var(--line);line-height:1.45;}
+  .sheet-h{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pine);margin:22px 0 8px;}
+  .sheet-q{margin:0;padding-left:22px;}
+  .sheet-q li{font-size:15px;margin:9px 0;line-height:1.42;}
+  .sheet-impuls{margin-top:20px;background:var(--pine-soft);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--ink);font-style:italic;line-height:1.5;}
+  .imp-label{display:block;font-family:var(--mono);font-style:normal;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--pine);margin-bottom:6px;}
+
+  :focus-visible{outline:2px solid var(--pine);outline-offset:2px;border-radius:6px;}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">Wöchentliche Selbstreflexion</p>
+    <h1>Mein&nbsp;Lebensrad</h1>
+    <p class="sub">Wie viel Zeit ist in jeden Bereich geflossen, und wie zufrieden bist du damit? Ehrlich, ohne schlechtes Gewissen.</p>
+    <div class="datebar"><label for="date">Woche vom</label><input type="date" id="date"></div>
+  </header>
+
+  <div class="wheelwrap">
+    <svg class="wheel" id="wheel" viewBox="0 0 240 240" aria-label="Lebensrad – Zufriedenheit je Bereich"></svg>
+    <div class="wheel-cap">außen = zufriedener · grau = letzte Woche</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="l">Ø Zufriedenheit</div><div class="v" id="avgSat">–</div></div>
+    <div class="stat"><div class="l">Ø Zeit</div><div class="v" id="avgTime">–</div></div>
+  </div>
+
+  <div class="section-label">Die 14 Bereiche</div>
+  <div id="cards"></div>
+
+  <div class="section-label">Gesamtreflexion</div>
+  <div class="refl" id="refl"></div>
+
+  <details class="more">
+    <summary>Empfänger, Erinnerung &amp; Woche verwalten</summary>
+    <div class="more-row">
+      <span>PDF geht an</span><span class="addr" id="addr">miloema@gmail.com</span>
+      <button class="ghost" id="copyAddr">Adresse kopieren</button>
+    </div>
+    <div class="more-row">
+      <button class="ghost" id="reminder">Wöchentliche Erinnerung (Kalender)</button>
+    </div>
+    <div class="more-row">
+      <button class="ghost" id="newWeek">Neue Woche beginnen</button>
+      <button class="ghost warn" id="clear">Eingaben dieser Woche leeren</button>
+    </div>
+  </details>
+</div>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="Schließen">Schließen</button>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <button class="btn secondary" id="savePdf">PDF sichern</button>
+    <button class="btn primary" id="sendPdf">Als PDF per E-Mail senden</button>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var EMAIL = "miloema@gmail.com";
+
+var AREAS = [
+  {g:"\u2764",n:"Partnerschaft",d:"Romantische Beziehung: Nähe, Kommunikation, gemeinsame Zeit, Zuneigung.",
+   def:"Deine romantische Beziehung – emotionale Nähe, Kommunikation, gemeinsame Zeit, gegenseitige Unterstützung und körperliche Zuneigung.",
+   abgr:"Nicht: Elternrolle, Freundschaften oder familiäre Beziehungen.",
+   qs:["Wie zufrieden bin ich aktuell mit der Qualität unserer gemeinsamen Zeit?",
+       "Fühle ich mich von meinem Partner / meiner Partnerin wirklich gehört und verstanden?",
+       "Welche Themen meide ich in unserer Beziehung – und warum?",
+       "Wie bringe ich meine eigenen Bedürfnisse in die Partnerschaft ein?",
+       "Was würde ich tun, wenn ich wüsste, dass es keine negativen Konsequenzen gibt?"],
+   impuls:"Denk an einen Moment, in dem du dich in der Beziehung besonders lebendig gefühlt hast. Was war anders als heute?"},
+  {g:"\u2605",n:"Kind / Elternrolle",d:"Präsenz, Verbindung und gemeinsame Erlebnisse mit deinem Kind.",
+   def:"Deine Beziehung zu deinem Kind / deinen Kindern – Präsenz, Verbindung, Erziehung, gemeinsame Erlebnisse und deine Rolle als Elternteil.",
+   abgr:"Nicht: Logistik des Familienalltags (das gehört zu Organisation/Effizienz).",
+   qs:["Bin ich so präsent mit meinem Kind, wie ich es mir wünsche?",
+       "Was genieße ich besonders an meiner Elternrolle – und was kostet mich Kraft?",
+       "Welche Werte möchte ich meinem Kind bewusst vorleben?",
+       "Wie viel Schuldgefühl trage ich mit mir in diesem Bereich – und ist das berechtigt?",
+       "Was braucht mein Kind gerade von mir, das ich noch nicht gebe?"],
+   impuls:"Stell dir vor, dein Kind beschreibt dich in 10 Jahren. Was soll es sagen?"},
+  {g:"\u2600",n:"Me Time",d:"Bewusste Zeit nur für dich: Erholung, Genuss, Hobbys.",
+   def:"Bewusste Zeit nur für dich – ohne Verpflichtungen, ohne Leistungsgedanken. Erholung, Genuss, Hobbys, die dich auffüllen.",
+   abgr:"Nicht: Schlaf, Sport (eigener Bereich) oder passive Ablenkung (endloses Scrollen zählt nicht).",
+   qs:["Wann habe ich zuletzt wirklich nichts getan – ohne schlechtes Gewissen?",
+       "Was tue ich nur für mich selbst, ganz ohne Nutzen für andere?",
+       "Wie viel echte Erholung gönne ich mir in einer Woche?",
+       "Welche Dinge machen mir Freude, die ich seit langer Zeit nicht mehr gemacht habe?",
+       "Was hält mich davon ab, mir mehr Me Time zu erlauben?"],
+   impuls:"Schreib spontan 5 Dinge, die dich wirklich auftanken. Wann hast du das letzte davon getan?"},
+  {g:"\u25B2",n:"Sport & Bewegung",d:"Training und Bewegung; wie du dich in deinem Körper fühlst.",
+   def:"Körperliche Aktivität – Training, Bewegung, Sport. Bezieht sich auf Intensität, Regelmäßigkeit und wie du dich in deinem Körper fühlst.",
+   abgr:"Nicht: Ernährung oder allgemeine Gesundheit (eigene Bereiche).",
+   qs:["Wie gut fühle ich mich in und mit meinem Körper?",
+       "Bewege ich mich auf eine Art, die mir wirklich Freude macht – oder aus Pflichtgefühl?",
+       "Wie viel Zeit und Energie investiere ich tatsächlich in körperliche Aktivität?",
+       "Was würde ich am liebsten ausprobieren, habe es aber noch nicht getan?",
+       "Wie beeinflusst Sport meine mentale Verfassung?"],
+   impuls:"Erinnere dich an eine Phase, in der Sport sich richtig gut angefühlt hat. Was war das Geheimnis?"},
+  {g:"\u25C6",n:"Private Projekte",d:"Eigene Ideen und Vorhaben außerhalb des Jobs.",
+   def:"Eigene Projekte, Ideen und Vorhaben außerhalb des Jobs – kreative Projekte, Renovierungen, persönliche Ziele, Pläne für die Zukunft.",
+   abgr:"Nicht: berufliche Projekte, Lernen im Jobkontext oder alltägliche Aufgaben.",
+   qs:["Welche Projekte liegen bei mir auf Eis – und warum kommen sie nicht voran?",
+       "Was würde ich in Angriff nehmen, wenn ich mehr Zeit und Energie hätte?",
+       "Wie viel Raum gebe ich meinen eigenen Ideen und Visionen?",
+       "Wann habe ich zuletzt etwas Neues begonnen, das mich begeistert hat?",
+       "Welches Projekt würde mir am meisten Erfüllung geben, wenn es fertig wäre?"],
+   impuls:"Nenn ein Projekt, das seit über einem Jahr auf deiner Liste steht. Was ist der erste konkrete nächste Schritt?"},
+  {g:"\u2726",n:"Selbstwirksamkeit im Job",d:"Das Gefühl, im Job etwas bewirken zu können.",
+   def:"Das Gefühl, im Job etwas bewirken zu können – Stärken einbringen, Entscheidungen treffen, Verantwortung tragen, gestalten.",
+   abgr:"Nicht: Arbeitspensum oder Effizienz, sondern das innere Erleben von Wirkung und Kompetenz.",
+   qs:["In welchen Momenten fühle ich mich im Job wirklich wirksam und kompetent?",
+       "Welche meiner Stärken kann ich aktuell kaum einsetzen?",
+       "Habe ich das Gefühl, meine Arbeit macht einen echten Unterschied?",
+       "Wie sehr kann ich im Job eigene Entscheidungen treffen?",
+       "Wann habe ich zuletzt stolz auf meine berufliche Leistung zurückgeblickt?"],
+   impuls:"Beschreibe einen Job-Moment aus den letzten Monaten, in dem du dich wirklich kompetent gefühlt hast. Was hat dazu beigetragen?"},
+  {g:"\u27A4",n:"Motivation im Job",d:"Innerer Antrieb und Lust auf die Arbeit.",
+   def:"Wie sehr du innerlich Lust auf deine Arbeit hast – Begeisterung, Sinnerleben, Drive und der Wunsch, morgens loszulegen.",
+   abgr:"Nicht: Leistung oder Effizienz, sondern das emotionale Erleben von Antrieb und Bedeutung.",
+   qs:["Freue ich mich meistens auf meine Arbeit – oder ist es mehr Pflicht?",
+       "Was gibt mir in meinem Job wirklich Energie?",
+       "Was zieht mir im Job regelmäßig Energie ab?",
+       "Wie nah ist das, was ich tue, an dem, was ich wirklich tun möchte?",
+       "Was müsste sich ändern, damit ich montags motivierter aufwache?"],
+   impuls:"Wenn Geld keine Rolle spielen würde – welchen Teil deines Jobs würdest du trotzdem machen?"},
+  {g:"\u25CF",n:"Mentale + körperliche Gesundheit",d:"Innere Ruhe, Umgang mit Stress, emotionale Balance.",
+   def:"Psychisches Wohlbefinden – innere Ruhe, Umgang mit Stress, emotionale Balance, Gedanken-Qualität und Resilienz.",
+   abgr:"Nicht: körperliche Gesundheit oder Sport. Fokus auf inneres Erleben, Gedanken und Emotionen.",
+   qs:["Wie ist meine allgemeine innere Ruhe und Balance aktuell?",
+       "Welche Gedankenmuster belasten mich immer wieder?",
+       "Wie gut kann ich abschalten und loslassen?",
+       "Wann fühle ich mich innerlich am stärksten – was ist dann anders?",
+       "Was tue ich aktiv für meine psychische Gesundheit?"],
+   impuls:"Wenn du deinen Stresslevel als Wetterlage beschreiben würdest – wie ist das Wetter gerade?"},
+  {g:"\u2261",n:"Effizienz im Job",d:"Struktur, Fokus, Priorisierung, Output.",
+   def:"Wie gut du deine Zeit, Energie und Ressourcen im Job nutzt – Struktur, Fokus, Priorisierung, Output-Qualität.",
+   abgr:"Nicht: Motivation oder Sinnerleben, sondern die operative Seite: Wie gut arbeitest du?",
+   qs:["Fühlt sich mein Arbeitstag strukturiert und fokussiert an?",
+       "Wie viel Zeit verliere ich durch Ablenkung oder ineffiziente Prozesse?",
+       "Priorisiere ich das Richtige – oder bin ich oft im Busy-Modus ohne echten Fortschritt?",
+       "Welche Gewohnheit kostet mich im Job am meisten Zeit?",
+       "Was würde meine Effizienz mit kleinem Aufwand am meisten steigern?"],
+   impuls:"Wenn du einen Tag lang nur die wichtigsten 3 Aufgaben erledigen dürftest – welche wären das?"},
+  {g:"\u25C9",n:"Soziales & Freundschaften",d:"Verbundenheit und gemeinsame Erlebnisse mit Freunden.",
+   def:"Beziehungen zu Freunden, Bekannten und deinem sozialen Netzwerk – Verbundenheit, gemeinsame Erlebnisse, gegenseitiges Geben und Nehmen.",
+   abgr:"Nicht: Partnerschaft oder Familie (eigene Bereiche).",
+   qs:["Habe ich Menschen in meinem Leben, mit denen ich wirklich ich selbst sein kann?",
+       "Wie oft investiere ich Zeit und Energie in echte Freundschaften?",
+       "Welche Freundschaft hätte ich gerne tiefer oder häufiger gepflegt?",
+       "Wann habe ich zuletzt neue soziale Verbindungen geknüpft?",
+       "Gibt es Menschen in meinem Umfeld, die mich aufladen – und welche ziehen Energie ab?"],
+   impuls:"Nenn drei Menschen, bei denen du dich nach dem Treffen immer besser fühlst. Wann hast du sie zuletzt gesehen?"},
+  {g:"\u25C8",n:"Finanzen & Absicherung",d:"Finanzielles Sicherheitsgefühl und Überblick.",
+   def:"Finanzielles Sicherheitsgefühl, Überblick über Einnahmen und Ausgaben, Rücklagen, Zukunftsplanung und der Umgang mit Geld.",
+   abgr:"Nicht: beruflicher Erfolg oder Gehalt als Motivationsfaktor (eher Job-Bereich).",
+   qs:["Wie sicher und entspannt fühle ich mich in Bezug auf meine finanzielle Situation?",
+       "Habe ich einen klaren Überblick über meine Finanzen?",
+       "Was belastet mich finanziell – und habe ich einen Plan dafür?",
+       "Wie gut sorge ich für meine finanzielle Zukunft vor?",
+       "Welches Thema rund um Geld schiebe ich schon lange vor mir her?"],
+   impuls:"Stell dir vor, du hast in 5 Jahren finanzielle Sicherheit erreicht. Was hast du verändert?"},
+  {g:"\u25B8",n:"Lernen & Wachstum",d:"Persönliche Weiterentwicklung außerhalb des Jobs.",
+   def:"Persönliche Weiterentwicklung außerhalb des Jobs – neue Fähigkeiten, Wissen, Perspektiven. Das Gefühl, zu wachsen und neugierig zu bleiben.",
+   abgr:"Nicht: berufliches Lernen für den Job (gehört zu Job-Bereichen), sondern persönliches, frei gewähltes Wachstum.",
+   qs:["Was lerne ich gerade für mich – nicht für den Job?",
+       "Wie neugierig und offen bin ich aktuell für Neues?",
+       "Wann habe ich zuletzt etwas gelernt, das mich wirklich begeistert hat?",
+       "Welche Fähigkeit oder welches Wissen fehlt mir, das mir wichtig wäre?",
+       "Wie sehr wachse ich gerade über mich selbst hinaus?"],
+   impuls:"Was würdest du lernen, wenn du 3 Monate Auszeit hättest?"},
+  {g:"\u2302",n:"Wohnen & Umfeld",d:"Wie wohl du dich in deiner physischen Umgebung fühlst.",
+   def:"Wie wohl du dich in deiner physischen Umgebung fühlst – Zuhause, Nachbarschaft, Ordnung, Atmosphäre, Rückzugsmöglichkeiten.",
+   abgr:"Nicht: soziale Kontakte oder Freundschaften, sondern der physische Lebensraum.",
+   qs:["Fühle ich mich in meinem Zuhause wirklich wohl und aufgehoben?",
+       "Gibt es Bereiche in meiner Wohnung / meinem Haus, die mir Energie nehmen?",
+       "Wie sehr spiegelt mein Umfeld das wider, wer ich bin und sein will?",
+       "Was würde ich an meinem Wohnumfeld am liebsten ändern?",
+       "Habe ich echte Rückzugsorte für mich – innen und außen?"],
+   impuls:"Wenn du deinen perfekten Wohnort frei wählen könntest – wo wäre das und was wäre anders?"},
+  {g:"\u273F",n:"Ernährung & Schlaf",d:"Versorgung durch Essen und erholsamen Schlaf.",
+   def:"Wie gut du deinen Körper durch Ernährung und Schlaf versorgst – Energie-Level, Schlafqualität, bewusster Umgang mit Essen.",
+   abgr:"Nicht: Sport oder körperliche Fitness, sondern Basis-Selbstfürsorge durch Ernährung und Erholung.",
+   qs:["Wie gut und erholsam schlafe ich regelmäßig?",
+       "Ernähre ich mich so, dass ich mich körperlich gut fühle?",
+       "Welche Gewohnheiten rund um Essen oder Schlaf kosten mich langfristig Kraft?",
+       "Wie bewusst gehe ich mit meinen körperlichen Grundbedürfnissen um?",
+       "Was würde ich an meiner Schlaf- oder Ernährungsroutine ändern, wenn ich könnte?"],
+   impuls:"Wenn du eine Woche lang optimal geschlafen und gegessen hättest – wie würdest du dich fühlen?"}
+];
+var QS = [
+  "Was f\u00e4llt mir bei meiner Auswertung besonders auf?",
+  "Mit welchen Bereichen bin ich aktuell zufrieden?",
+  "Welche Bereiche kommen deutlich zu kurz?",
+  "Was gehe ich ab morgen konkret an?"
+];
+
+/* ---------- storage with safe fallback ---------- */
+var store = (function(){
+  var mem = {}, ok = true;
+  try { localStorage.setItem("__t","1"); localStorage.removeItem("__t"); }
+  catch(e){ ok = false; }
+  return {
+    get:function(k){ try{ return ok ? localStorage.getItem(k) : (k in mem ? mem[k] : null); }catch(e){ return k in mem ? mem[k] : null; } },
+    set:function(k,v){ try{ ok ? localStorage.setItem(k,v) : (mem[k]=v); }catch(e){ mem[k]=v; } }
+  };
+})();
+var KEY = "lebensrad.v1";
+
+function todayISO(){ var d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+function freshState(){
+  return { date: todayISO(), a: AREAS.map(function(){return {t:5,s:5,note:"",focus:""};}), r:["","","",""], last:null };
+}
+var state;
+(function load(){
+  var raw = store.get(KEY);
+  if(raw){ try{ state = JSON.parse(raw); }catch(e){ state = freshState(); } }
+  else state = freshState();
+  if(!state.a || state.a.length!==AREAS.length) state.a = AREAS.map(function(){return {t:5,s:5,note:"",focus:""};});
+  if(!state.r) state.r=["","","",""];
+  if(!state.date) state.date = todayISO();
+})();
+function save(){ store.set(KEY, JSON.stringify(state)); }
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function fmtDate(iso){ if(!iso) return ""; var p=String(iso).split("-"); return p.length===3 ? p[2]+"."+p[1]+"."+p[0] : iso; }
+function avg(arr){ if(!arr.length) return 0; var s=0; for(var i=0;i<arr.length;i++) s+=arr[i]; return s/arr.length; }
+
+/* ---------- render cards ---------- */
+var cards = document.getElementById("cards");
+(function renderCards(){
+  var html="";
+  for(var i=0;i<AREAS.length;i++){
+    var a=AREAS[i], st=state.a[i];
+    html += '<div class="card">'
+      + '<div class="card-h"><span class="glyph">'+a.g+'</span><div class="htext"><div class="name">'+esc(a.n)+'</div><div class="def">'+esc(a.d)+'</div></div>'
+      + '<button class="info-btn" type="button" data-info="'+i+'" aria-label="Infos zu '+esc(a.n)+'">i</button></div>'
+      + '<div class="slider"><div class="srow"><label>Zeit aufgewendet</label><output id="t-out-'+i+'">'+st.t+'<small>/10</small></output></div>'
+      + '<input type="range" min="1" max="10" step="1" value="'+st.t+'" data-k="t" data-i="'+i+'" aria-label="Zeit f\u00fcr '+esc(a.n)+'"></div>'
+      + '<div class="slider"><div class="srow"><label>Zufriedenheit</label><output id="s-out-'+i+'">'+st.s+'<small>/10</small></output></div>'
+      + '<input type="range" min="1" max="10" step="1" value="'+st.s+'" data-k="s" data-i="'+i+'" aria-label="Zufriedenheit f\u00fcr '+esc(a.n)+'"></div>'
+      + '<input class="txt" type="text" placeholder="Notiz (optional)" value="'+esc(st.note)+'" data-k="note" data-i="'+i+'">'
+      + '<input class="txt" type="text" placeholder="Fokus n\u00e4chste Woche (optional)" value="'+esc(st.focus)+'" data-k="focus" data-i="'+i+'">'
+      + '</div>';
+  }
+  cards.innerHTML = html;
+})();
+
+cards.addEventListener("input", function(e){
+  var t=e.target, i=+t.dataset.i, k=t.dataset.k;
+  if(k==null) return;
+  if(k==="t"||k==="s"){
+    state.a[i][k]=+t.value;
+    document.getElementById(k+"-out-"+i).innerHTML = t.value+'<small>/10</small>';
+    if(k==="s") drawWheel();
+    updateStats();
+  } else { state.a[i][k]=t.value; }
+  save();
+});
+
+/* ---------- info sheet ---------- */
+var overlay=document.getElementById("overlay");
+var sheetBody=document.getElementById("sheetBody");
+function openInfo(i){
+  var a=AREAS[i];
+  var qs=a.qs.map(function(q){ return "<li>"+esc(q)+"</li>"; }).join("");
+  sheetBody.innerHTML =
+      '<div class="sheet-glyph">'+a.g+'</div>'
+    + '<h2 class="sheet-title" id="sheetTitle">'+esc(a.n)+'</h2>'
+    + '<p class="sheet-def">'+esc(a.def)+'</p>'
+    + '<p class="sheet-abgr"><strong>Abgrenzung &mdash;</strong> '+esc(a.abgr)+'</p>'
+    + '<div class="sheet-h">Fragen zur Reflexion</div>'
+    + '<ol class="sheet-q">'+qs+'</ol>'
+    + '<div class="sheet-impuls"><span class="imp-label">Impuls</span>'+esc(a.impuls)+'</div>';
+  overlay.classList.add("show");
+  overlay.setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";
+  document.getElementById("sheetClose").focus();
+}
+function closeInfo(){
+  overlay.classList.remove("show");
+  overlay.setAttribute("aria-hidden","true");
+  document.body.style.overflow="";
+}
+cards.addEventListener("click", function(e){
+  var b=e.target.closest("[data-info]");
+  if(b) openInfo(+b.dataset.info);
+});
+document.getElementById("sheetClose").addEventListener("click", closeInfo);
+overlay.addEventListener("click", function(e){ if(e.target===overlay) closeInfo(); });
+document.addEventListener("keydown", function(e){ if(e.key==="Escape" && overlay.classList.contains("show")) closeInfo(); });
+
+/* ---------- reflection ---------- */
+var refl = document.getElementById("refl");
+(function renderRefl(){
+  var html="";
+  for(var i=0;i<QS.length;i++){
+    html += '<p class="q">'+esc(QS[i])+'</p>'
+      + '<div class="card"><textarea class="txt" data-r="'+i+'" placeholder="Deine Antwort \u2026">'+esc(state.r[i])+'</textarea></div>';
+  }
+  refl.innerHTML = html;
+})();
+refl.addEventListener("input", function(e){
+  var t=e.target; if(t.dataset.r==null) return;
+  state.r[+t.dataset.r]=t.value; save();
+});
+
+/* ---------- date ---------- */
+var dateEl=document.getElementById("date");
+dateEl.value=state.date;
+dateEl.addEventListener("change",function(){ state.date=dateEl.value||todayISO(); save(); });
+
+/* ---------- wheel ---------- */
+var wheel=document.getElementById("wheel");
+var CX=120, CY=120, OUTER=96, INNER=8;
+function pt(i,val){
+  var ang=-Math.PI/2 + i*(2*Math.PI/AREAS.length);
+  var r=INNER + (val/10)*(OUTER-INNER);
+  return [CX+r*Math.cos(ang), CY+r*Math.sin(ang)];
+}
+function poly(vals){ return vals.map(function(v,i){var p=pt(i,v);return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" "); }
+function drawWheel(){
+  var s=[];
+  // grid rings
+  [2,4,6,8,10].forEach(function(v){
+    var r=INNER+(v/10)*(OUTER-INNER);
+    s.push('<circle cx="120" cy="120" r="'+r.toFixed(1)+'" fill="none" stroke="#DBE0DA" stroke-width="'+(v===10?1:0.7)+'"/>');
+  });
+  // axes
+  for(var i=0;i<AREAS.length;i++){ var p=pt(i,10); s.push('<line x1="120" y1="120" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" stroke="#DBE0DA" stroke-width="0.7"/>'); }
+  // last week
+  if(state.last){ s.push('<polygon points="'+poly(state.last)+'" fill="none" stroke="#9aa39e" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.8"/>'); }
+  // current
+  var cur=state.a.map(function(x){return x.s;});
+  s.push('<polygon points="'+poly(cur)+'" fill="rgba(47,111,91,0.16)" stroke="#2F6F5B" stroke-width="1.8" stroke-linejoin="round"/>');
+  for(var j=0;j<cur.length;j++){ var q=pt(j,cur[j]); s.push('<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="2.6" fill="#2F6F5B"/>'); }
+  wheel.innerHTML=s.join("");
+}
+function updateStats(){
+  var sat=avg(state.a.map(function(x){return x.s;}));
+  var tim=avg(state.a.map(function(x){return x.t;}));
+  document.getElementById("avgSat").innerHTML=sat.toFixed(1)+'<small>/10</small>';
+  document.getElementById("avgTime").innerHTML=tim.toFixed(1)+'<small>/10</small>';
+}
+drawWheel(); updateStats();
+
+/* ---------- PDF generation (pure JS, offline, base-14 fonts + WinAnsi) ---------- */
+var WMAP={ "\u2013":0x96,"\u2014":0x97,"\u2018":0x91,"\u2019":0x92,"\u201A":0x82,
+  "\u201E":0x84,"\u201C":0x93,"\u201D":0x94,"\u2026":0x85,"\u2022":0x95,"\u20AC":0x80 };
+function encStr(s){
+  s=String(s==null?"":s); var out="";
+  for(var k=0;k<s.length;k++){
+    var ch=s[k], c=s.charCodeAt(k);
+    if(WMAP[ch]!==undefined) c=WMAP[ch];
+    if(c>255){ out+="?"; continue; }
+    if(ch==="(") out+="\\(";
+    else if(ch===")") out+="\\)";
+    else if(ch==="\\") out+="\\\\";
+    else if(c>=32 && c<=126) out+=String.fromCharCode(c);
+    else out+="\\"+("00"+c.toString(8)).slice(-3);
+  }
+  return out;
+}
+function buildPDF(m){
+  var W=595,H=842,M=54,RX=W-M;
+  var ACC="0.184 0.435 0.357", GRY="0.42 0.45 0.43", LINE="0.86 0.88 0.85", BLK="0 0 0";
+  var pages=[], p=null;
+  function np(){ p={ops:[],y:H-M}; pages.push(p); }
+  function wid(s,size,bold){ return size*(bold?0.53:0.50)*String(s).length; }
+  function text(x,y,s,size,bold,rgb){
+    var f=bold?"F2":"F1", op="";
+    if(rgb&&rgb!==BLK) op+=rgb+" rg\n";
+    op+="BT /"+f+" "+size+" Tf 1 0 0 1 "+x.toFixed(2)+" "+y.toFixed(2)+" Tm ("+encStr(s)+") Tj ET\n";
+    if(rgb&&rgb!==BLK) op+="0 0 0 rg\n";
+    p.ops.push(op);
+  }
+  function rightText(edge,y,s,size,bold,rgb){ text(edge-wid(s,size,bold),y,s,size,bold,rgb); }
+  function rule(x1,y1,x2,y2,rgb,w){ p.ops.push((w||0.8)+" w "+(rgb||LINE)+" RG "+x1.toFixed(2)+" "+y1.toFixed(2)+" m "+x2.toFixed(2)+" "+y2.toFixed(2)+" l S 0 0 0 RG\n"); }
+  function ensure(h){ if(p.y-h<M) np(); }
+  function wrap(s,size,bold,maxw){
+    s=String(s==null?"":s).replace(/\r/g,"").replace(/\n/g," ");
+    var words=s.split(/\s+/), lines=[], cur="", per=size*(bold?0.53:0.50);
+    for(var w=0;w<words.length;w++){
+      var wd=words[w]; if(wd==="") continue;
+      while(wid(wd,size,bold)>maxw){ var i=Math.max(1,Math.floor(maxw/per)); lines.push(cur?cur+" "+wd.slice(0,i):wd.slice(0,i)); cur=""; wd=wd.slice(i); }
+      var t=cur?cur+" "+wd:wd;
+      if(wid(t,size,bold)>maxw){ if(cur)lines.push(cur); cur=wd; } else cur=t;
+    }
+    if(cur) lines.push(cur);
+    if(!lines.length) lines.push("");
+    return lines;
+  }
+  function para(s,size,bold,rgb,indent){
+    indent=indent||0; var lh=size*1.34, lines=wrap(s,size,bold,RX-M-indent);
+    for(var i=0;i<lines.length;i++){ ensure(lh); text(M+indent,p.y,lines[i],size,bold,rgb); p.y-=lh; }
+  }
+  np();
+  text(M,p.y,"Mein Lebensrad",22,true,ACC); p.y-=23;
+  text(M,p.y,"Selbstreflexion",13,false,GRY); p.y-=19;
+  text(M,p.y,"Datum: "+fmtDate(m.date),10.5,false,BLK); p.y-=10;
+  rule(M,p.y,RX,p.y,LINE,1); p.y-=20;
+
+  text(M,p.y,"\u00dcberblick",13,true,ACC); p.y-=17;
+  var T=RX-92, S=RX;
+  text(M,p.y,"Bereich",9.5,true,GRY);
+  rightText(T,p.y,"Zeit",9.5,true,GRY);
+  rightText(S,p.y,"Zufr.",9.5,true,GRY);
+  p.y-=5; rule(M,p.y,RX,p.y,LINE,0.6); p.y-=14;
+  for(var ai=0;ai<m.areas.length;ai++){
+    var a=m.areas[ai]; ensure(16);
+    var nm=a.n; if(wid(nm,10,false)>T-M-12) nm=wrap(nm,10,false,T-M-12)[0];
+    text(M,p.y,nm,10,false,BLK);
+    rightText(T,p.y,a.time+"/10",10,false,BLK);
+    rightText(S,p.y,a.sat+"/10",10,false,BLK);
+    p.y-=15;
+  }
+  p.y-=6;
+
+  var withNotes=m.areas.filter(function(a){return (a.note&&a.note.trim())||(a.focus&&a.focus.trim());});
+  if(withNotes.length){
+    ensure(36); rule(M,p.y,RX,p.y,LINE,0.6); p.y-=18;
+    text(M,p.y,"Notizen & Fokus",13,true,ACC); p.y-=18;
+    for(var wi=0;wi<withNotes.length;wi++){
+      var n=withNotes[wi]; ensure(22);
+      para(n.n,10.5,true,BLK,0);
+      if(n.note&&n.note.trim()) para("Notiz: "+n.note.trim(),10,false,GRY,10);
+      if(n.focus&&n.focus.trim()) para("Fokus: "+n.focus.trim(),10,false,GRY,10);
+      p.y-=6;
+    }
+  }
+  if(m.refl.some(function(x){return x&&x.trim();})){
+    ensure(40); rule(M,p.y,RX,p.y,LINE,0.6); p.y-=18;
+    text(M,p.y,"Gesamtreflexion",13,true,ACC); p.y-=18;
+    for(var qi=0;qi<QS.length;qi++){
+      ensure(26); para(QS[qi],10.5,true,BLK,0);
+      para((m.refl[qi]&&m.refl[qi].trim())||"\u2014",10,false,GRY,10); p.y-=6;
+    }
+  }
+
+  // assemble
+  var N=pages.length, objects={};
+  objects[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  var kids=[]; for(var i=0;i<N;i++) kids.push((5+i*2)+" 0 R");
+  objects[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+N+" >>";
+  objects[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objects[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  for(i=0;i<N;i++){
+    var pageNo=5+i*2, contNo=6+i*2, content=pages[i].ops.join("");
+    objects[pageNo]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+contNo+" 0 R >>";
+    objects[contNo]="<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream";
+  }
+  var order=Object.keys(objects).map(Number).sort(function(a,b){return a-b;});
+  var pdf="%PDF-1.4\n", offsets={};
+  for(var oi=0;oi<order.length;oi++){ var n=order[oi]; offsets[n]=pdf.length; pdf+=n+" 0 obj\n"+objects[n]+"\nendobj\n"; }
+  var xrefStart=pdf.length, total=order.length+1;
+  pdf+="xref\n0 "+total+"\n0000000000 65535 f \n";
+  for(oi=0;oi<order.length;oi++){ pdf+=("0000000000"+offsets[order[oi]]).slice(-10)+" 00000 n \n"; }
+  pdf+="trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xrefStart+"\n%%EOF";
+  var arr=new Uint8Array(pdf.length);
+  for(i=0;i<pdf.length;i++) arr[i]=pdf.charCodeAt(i)&0xff;
+  return arr;
+}
+function getModel(){
+  return { date: state.date,
+    areas: state.a.map(function(x,i){ return {n:AREAS[i].n, time:x.t, sat:x.s, note:x.note, focus:x.focus}; }),
+    refl: state.r };
+}
+
+/* ---------- actions ---------- */
+function toast(msg){
+  var el=document.getElementById("toast"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(toast._t); toast._t=setTimeout(function(){ el.classList.remove("show"); }, 3200);
+}
+function download(blob,name){
+  var url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },1500);
+}
+function makeBlobName(){ return new Blob([buildPDF(getModel())],{type:"application/pdf"}); }
+function fname(){ return "Lebensrad_"+state.date+".pdf"; }
+
+document.getElementById("savePdf").addEventListener("click", function(){
+  download(makeBlobName(), fname()); toast("PDF gesichert.");
+});
+
+document.getElementById("sendPdf").addEventListener("click", async function(){
+  var blob=makeBlobName(), name=fname();
+  var file=new File([blob], name, {type:"application/pdf"});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({files:[file], title:"Mein Lebensrad", text:"Mein Lebensrad \u2013 Wochencheck"});
+      toast("Teilen ge\u00f6ffnet \u2013 w\u00e4hle Mail, Empf\u00e4nger: "+EMAIL);
+      return;
+    }catch(err){
+      if(err && err.name==="AbortError") return; // user cancelled
+    }
+  }
+  // Fallback: save file + open pre-addressed mail (attach the saved file manually)
+  download(blob,name);
+  var subj=encodeURIComponent("Mein Lebensrad \u2013 "+fmtDate(state.date));
+  var body=encodeURIComponent("Anbei mein Lebensrad-Wochencheck als PDF.\n(Bitte die soeben gesicherte Datei "+name+" anh\u00e4ngen.)");
+  setTimeout(function(){ window.location.href="mailto:"+EMAIL+"?subject="+subj+"&body="+body; }, 400);
+  toast("PDF gesichert. Mail ge\u00f6ffnet \u2013 PDF noch anh\u00e4ngen.");
+});
+
+document.getElementById("copyAddr").addEventListener("click", function(){
+  if(navigator.clipboard){ navigator.clipboard.writeText(EMAIL).then(function(){toast("Adresse kopiert.");}, function(){toast(EMAIL);}); }
+  else toast(EMAIL);
+});
+
+document.getElementById("newWeek").addEventListener("click", function(){
+  if(!confirm("Aktuelle Werte als 'letzte Woche' merken und eine neue, leere Woche beginnen?")) return;
+  state.last = state.a.map(function(x){return x.s;});
+  state.a = AREAS.map(function(){return {t:5,s:5,note:"",focus:""};});
+  state.r = ["","","",""];
+  state.date = todayISO();
+  save(); rerenderAll(); toast("Neue Woche begonnen.");
+});
+document.getElementById("clear").addEventListener("click", function(){
+  if(!confirm("Alle Eingaben dieser Woche leeren? (Letzte Woche im Diagramm bleibt erhalten.)")) return;
+  state.a = AREAS.map(function(){return {t:5,s:5,note:"",focus:""};});
+  state.r = ["","","",""];
+  save(); rerenderAll(); toast("Eingaben geleert.");
+});
+
+function rerenderAll(){
+  // re-render cards & refl values & date & wheel
+  var ev=new Event("rebuild");
+  dateEl.value=state.date;
+  // simplest: reload card/refl markup
+  reRenderCards(); reRenderRefl(); drawWheel(); updateStats();
+}
+function reRenderCards(){
+  var inputs=cards.querySelectorAll("[data-i]");
+  inputs.forEach(function(t){
+    var i=+t.dataset.i,k=t.dataset.k,st=state.a[i];
+    if(k==="t"||k==="s"){ t.value=st[k]; var o=document.getElementById(k+"-out-"+i); if(o)o.innerHTML=st[k]+'<small>/10</small>'; }
+    else t.value=st[k];
+  });
+}
+function reRenderRefl(){
+  refl.querySelectorAll("[data-r]").forEach(function(t){ t.value=state.r[+t.dataset.r]; });
+}
+
+/* ---------- weekly reminder (.ics) ---------- */
+document.getElementById("reminder").addEventListener("click", function(){
+  var d=new Date(); d.setHours(19,0,0,0);
+  var day=d.getDay(), add=(7-day)%7; if(add===0 && Date.now()>d.getTime()) add=7; d.setDate(d.getDate()+add);
+  function z(n){return ("0"+n).slice(-2);}
+  var dt=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"T"+z(d.getHours())+z(d.getMinutes())+"00";
+  var uid="lebensrad-"+Date.now()+"@local";
+  var ics=[
+    "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Lebensrad//DE","CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+dt,"DTSTART:"+dt,"DURATION:PT15M",
+    "RRULE:FREQ=WEEKLY","SUMMARY:Lebensrad \u2013 Wochencheck",
+    "DESCRIPTION:Zeit f\u00fcr deine w\u00f6chentliche Selbstreflexion.",
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Lebensrad \u2013 Wochencheck","TRIGGER:PT0M","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"
+  ].join("\r\n");
+  var blob=new Blob([ics],{type:"text/calendar"}), name="Lebensrad-Erinnerung.ics";
+  var file=new File([blob],name,{type:"text/calendar"});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:"Lebensrad-Erinnerung"}).then(function(){toast("Zum Kalender hinzuf\u00fcgen.");}, function(){download(blob,name);});
+  } else { download(blob,name); toast("Termin gesichert \u2013 in den Kalender importieren."); }
+});
+</script>
+</body>
+</html>
